@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using UnityEngine;
 
-public class CoinSaveSystem : MonoBehaviour
+public class SaveSystem : MonoBehaviour
 {
-    public static CoinSaveSystem Instance { get; private set; }
+    public static SaveSystem Instance { get; private set; }
 
     //private const string HIGH_SCORE_KEY = "HighScore";
 

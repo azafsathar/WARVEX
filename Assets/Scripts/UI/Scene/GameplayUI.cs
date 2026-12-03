@@ -22,7 +22,7 @@ public class GameplayUI : MonoBehaviour
     {
         PlayerHealth.OnHealthChanged += UpdateHealth;
         ScoreManager.OnScoreChanged += UpdateScore;
-        CoinSaveSystem.onHighScore += UpdateHighScore;
+        SaveSystem.onHighScore += UpdateHighScore;
 
     }
 
@@ -30,7 +30,7 @@ public class GameplayUI : MonoBehaviour
     {
         PlayerHealth.OnHealthChanged -= UpdateHealth;
         ScoreManager.OnScoreChanged -= UpdateScore;
-        CoinSaveSystem.onHighScore -= UpdateHighScore;
+        SaveSystem.onHighScore -= UpdateHighScore;
 
     }
 
@@ -47,9 +47,9 @@ public class GameplayUI : MonoBehaviour
     {
         UpdateScore(ScoreManager.CurrentScore);
 
-        if (CoinSaveSystem.Instance != null)
+        if (SaveSystem.Instance != null)
         {
-            UpdateHighScore(CoinSaveSystem.Instance.HighScore);
+            UpdateHighScore(SaveSystem.Instance.HighScore);
         }
     }
 
@@ -111,7 +111,7 @@ public class GameplayUI : MonoBehaviour
 
     public void SaveGameButton()
     {
-        CoinSaveSystem.Instance.SaveGame();
+        SaveSystem.Instance.SaveGame();
     }
 
     public void MissionButton()
