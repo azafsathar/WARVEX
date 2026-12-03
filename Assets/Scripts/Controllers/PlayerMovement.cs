@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerController : MonoBehaviour
+public class PlayerMovement : MonoBehaviour
 {
     // Reference to the player's health script
 
@@ -66,6 +66,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        
         // Read the player's input every frame
         ReadPlayerInput();
 

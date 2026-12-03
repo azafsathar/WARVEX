@@ -32,7 +32,10 @@ public class ScoreManager : MonoBehaviour
     {
         // Ignore zero or negative score amounts
         if (amount <= 0)
+        {
             return;
+        }
+            
 
         // Increase the current score
         CurrentScore += amount;

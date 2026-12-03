@@ -4,44 +4,56 @@ using UnityEngine;
 
 public class CoinSaveSystem : MonoBehaviour
 {
-    public static CoinSaveSystem Instance;
+    public static CoinSaveSystem Instance { get; private set; }
 
     //private const string HIGH_SCORE_KEY = "HighScore";
 
     public static event Action<float> onHighScore;
-
-    private float highScore;
     private PlayerData playerData;
     private string savePath;
+
+    public float HighScore => playerData != null ? playerData.highScore : 0f;
 
 
     private void Awake()
     {
+        // Prevent duplicate save systems.
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
 
+        // Keep this object alive between scene transitions.
+        DontDestroyOnLoad(gameObject);
+
+        // Build the save-file path.
         savePath = Path.Combine(Application.persistentDataPath, "PlayerData.json");
-    }
 
+        //Debug.Log("save file location:" + savePath);
 
-    private void Start()
-    {
+        // Load saved data when the system initializes.
         LoadGame();
     }
 
+
     public void SaveGame()
     {
-        if (ScoreManager.CurrentScore > highScore)
+
+        if (ScoreManager.CurrentScore > playerData.highScore)
         {
-            highScore = ScoreManager.CurrentScore;
-            playerData.highScore = highScore;
+            playerData.highScore = ScoreManager.CurrentScore;
 
             string json = JsonUtility.ToJson(playerData, true);
 
             File.WriteAllText(savePath, json);
 
-            //PlayerPrefs.SetFloat(HIGH_SCORE_KEY, highScore);
-            //PlayerPrefs.Save();
+            onHighScore?.Invoke(playerData.highScore);
+
         }
+
     }
 
     private void LoadGame()
@@ -60,22 +72,28 @@ public class CoinSaveSystem : MonoBehaviour
             playerData = new PlayerData();
         }
 
-        highScore = playerData.highScore;
-        onHighScore?.Invoke(highScore);
+        
+        onHighScore?.Invoke(playerData.highScore);
     }
 
-    public void DeleteData()
+    public void ResetSavedData()
     {
-        if (File.Exists(savePath))
-        {
-            File.Delete(savePath);
-        }
 
         playerData = new PlayerData();
 
-        highScore = 0;
+        string json = JsonUtility.ToJson(playerData, true);
 
-        onHighScore?.Invoke(highScore);
+        File.WriteAllText(savePath, json);
+
+        onHighScore?.Invoke(playerData.highScore);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
 

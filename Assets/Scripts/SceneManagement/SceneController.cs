@@ -1,40 +1,69 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class SceneController : MonoBehaviour
 {
-    // Singleton instance to access SceneController from other scripts
+    // Singleton instance
     public static SceneController Instance { get; private set; }
+
     private void Awake()
     {
-        // Assign this object as the SceneController instance
+        // Prevent duplicate SceneController instances
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        // Register this instance
         Instance = this;
+
+        // Preserve this object between scene transitions
+        DontDestroyOnLoad(gameObject);
     }
 
-    // Load the main menu scene
     public void MainMenuScene()
     {
-        SceneManager.LoadScene("MainMenuScene");
+        LoadScene("MainMenuScene");
     }
 
-    // Load the main gameplay scene
     public void GameplayScene()
     {
-        SceneManager.LoadScene("GameplayScene01");
+        LoadScene("GameplayScene01");
     }
 
+    public void LoadingScene()
+    {
+        LoadScene("LoadingScene");
+    }
 
+    public void OpenAbout()
+    {
+        LoadScene("AboutScene");
+    }
 
+    private void LoadScene(string sceneName)
+    {
+        // Reset pause state before changing scenes
+        Time.timeScale = 1f;
 
-    // Close the game application
+        // Load the requested scene
+        SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+    }
+
     public void ExitGame()
     {
         Application.Quit();
+
     }
 
-    // Open the about scene
-    public void OpenAbout()
+    private void OnDestroy()
     {
-        SceneManager.LoadScene("AboutScene");
+        // Clear the Singleton only if this is the registered instance
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 }

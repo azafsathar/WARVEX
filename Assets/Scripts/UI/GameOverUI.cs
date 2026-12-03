@@ -1,6 +1,5 @@
 
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameOverUI : MonoBehaviour
@@ -16,19 +15,7 @@ public class GameOverUI : MonoBehaviour
         GameOverMenu(false);
     }
 
-    private void OnEnable()
-    {
-        PlayerHealth.OnPlayerDied += HandleGameOverMenu;
-    }
-    private void OnDisable()
-    {
-        PlayerHealth.OnPlayerDied -= HandleGameOverMenu;
-    }
 
-    private void HandleGameOverMenu()
-    {
-        GameOverMenu(true);
-    }
     private void GameOverMenu(bool condition)
     {
         gameOverPanel.gameObject.SetActive(condition);
@@ -38,12 +25,12 @@ public class GameOverUI : MonoBehaviour
     }
     public void RetryButton()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        GameManager.Instance.RetryGame();
     }
 
     public void MainMenuButton()
     {
-        SceneController.Instance.MainMenuScene();
+        GameManager.Instance.ReturnToMainMenu();
     }
 
 }

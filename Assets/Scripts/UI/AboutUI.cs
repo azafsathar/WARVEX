@@ -1,22 +1,30 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class AboutUI : MonoBehaviour
 {
-    private bool isSpaceButtonPressed = false;
+
+    [SerializeField] private Button backButton;
     public void BackButton()
     {
-        SceneController.Instance.MainMenuScene();
+        GameManager.Instance.ReturnToMainMenu();
 
-        isSpaceButtonPressed = false;
     }
 
     private void Update()
     {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame && !isSpaceButtonPressed)
+        
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            BackButton();
-            isSpaceButtonPressed = true;
+            if (GameManager.Instance.CurrentGameState == GameState.About)
+            {
+                BackButton();
+            }
+
         }
+
     }
+
 }

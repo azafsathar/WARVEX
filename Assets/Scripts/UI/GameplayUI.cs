@@ -17,37 +17,59 @@ public class GameplayUI : MonoBehaviour
     [SerializeField] private GameObject pausePanel;
     [SerializeField] public GameObject MainMenuExitConfirmationUI;
 
-    private bool isSpaceButtonPressed = false;
-
 
     private void OnEnable()
     {
-        // Subscribe to the event when the player's health changes
         PlayerHealth.OnHealthChanged += UpdateHealth;
-
-        // Subscribe to the event when the player's score changes
         ScoreManager.OnScoreChanged += UpdateScore;
-
         CoinSaveSystem.onHighScore += UpdateHighScore;
+
     }
 
     private void OnDisable()
     {
-        // Unsubscribe from the health change event
         PlayerHealth.OnHealthChanged -= UpdateHealth;
-
-        // Unsubscribe from the score change event
         ScoreManager.OnScoreChanged -= UpdateScore;
-
         CoinSaveSystem.onHighScore -= UpdateHighScore;
+
     }
 
     private void Awake()
     {
-        pausePanel.gameObject.SetActive(false);
+        pauseButton.gameObject.SetActive(true);
+
+        pausePanel.SetActive(false);
+
         MainMenuExitConfirmationUI.gameObject.SetActive(false);
     }
 
+    private void Start()
+    {
+        UpdateScore(ScoreManager.CurrentScore);
+
+        if (CoinSaveSystem.Instance != null)
+        {
+            UpdateHighScore(CoinSaveSystem.Instance.HighScore);
+        }
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if (Keyboard.current == null)
+                return;
+
+            if (GameManager.Instance.CurrentGameState == GameState.Playing)
+            {
+                PauseGameButton();
+            }
+            else if (GameManager.Instance.CurrentGameState == GameState.Paused)
+            {
+                ResumeGameButton();
+            }
+        }
+    }
 
     // Update the health bar whenever the player's health changes
     private void UpdateHealth(float currentHealth)
@@ -68,44 +90,26 @@ public class GameplayUI : MonoBehaviour
         highScoreText.text = "High Score: " + score;
     }
 
-    public void YestoMainMenu()
-    {
-        SceneController.Instance.MainMenuScene();
-        Time.timeScale = 1f;
-    }
-    public void NotoMainMenu()
-    {
-        MainMenuExitConfirmationUI.gameObject.SetActive(false);
-        pausePanel.gameObject.SetActive(true);
-    }
 
-    private void Update()
+    public void PauseGameButton()
     {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame && !isSpaceButtonPressed)
-        {
-            PauseButton();
-            isSpaceButtonPressed = true;
-        }
+        //AudioManager.Instance.PlayMenuBG();
+
+        pausePanel.SetActive(true);
+
+        GameManager.Instance.PauseGame();
     }
 
-    public void PauseButton()
+    public void ResumeGameButton()
     {
-        AudioManager.Instance.PlayMenuBG();
-        pausePanel.gameObject.SetActive(true);
-        Time.timeScale = 0f;
+        //AudioManager.Instance.PlayMainBG();
 
+        pausePanel.SetActive(false);
+
+        GameManager.Instance.ResumeGame();
     }
 
-    public void ResumeButton()
-    {
-        AudioManager.Instance.PlayMainBG();
-        pausePanel.gameObject.SetActive(false);
-        Time.timeScale = 1f;
-
-        isSpaceButtonPressed = false;
-    }
-
-    public void SaveButton()
+    public void SaveGameButton()
     {
         CoinSaveSystem.Instance.SaveGame();
     }
@@ -120,5 +124,15 @@ public class GameplayUI : MonoBehaviour
         pausePanel.gameObject.SetActive(false);
         MainMenuExitConfirmationUI.gameObject.SetActive(true);
 
+    }
+
+    public void ConfirmtoMainMenu()
+    {
+        GameManager.Instance.ReturnToMainMenu();
+    }
+    public void CanceltoMainMenu()
+    {
+        MainMenuExitConfirmationUI.gameObject.SetActive(false);
+        pausePanel.gameObject.SetActive(true);
     }
 }

@@ -446,7 +446,6 @@ GameObject:
   m_Component:
   - component: {fileID: 826263499}
   - component: {fileID: 826263500}
-  - component: {fileID: 826263501}
   m_Layer: 0
   m_Name: SceneManager
   m_TagString: Untagged
@@ -481,18 +480,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0cabdb9637900046952b5f9f6ca6345, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AboutUI
---- !u!114 &826263501
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 826263498}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1e2d56b11821d445923f7eda5441135, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneController
+  backButton: {fileID: 1945934610}
 --- !u!1 &889356496
 GameObject:
   m_ObjectHideFlags: 0

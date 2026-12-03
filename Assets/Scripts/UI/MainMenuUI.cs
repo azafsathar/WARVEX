@@ -1,4 +1,4 @@
-using System;
+
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,32 +6,46 @@ public class MainMenuUI : MonoBehaviour
 {
     // References to the main menu buttons
     [SerializeField] private Button playButton;
+    [SerializeField] private Button newGameButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button exitButton;
     [SerializeField] private Button aboutButton;
-
-    [SerializeField] private GameObject loadingScene;
+    [SerializeField] private GameObject newGameConfirmationPanel;
 
     private void Awake()
     {
-        // Show all main menu buttons when the scene starts
-        MainMenu(true);
 
-        loadingScene.gameObject.SetActive(false);
+        MainMenu(true);
+        newGameConfirmationPanel.SetActive(false);
     }
 
-    public void ContinueButton()
+    public void PlayButton()
     {
-        loadingScene.gameObject.SetActive(true);
+
+
+        GameManager.Instance.StartGame();
     }
     public void NewGameButton()
     {
+        // Hide the main menu buttons.
+        MainMenu(false);
+
+        // Show the confirmation panel.
+        newGameConfirmationPanel.SetActive(true);
 
     }
 
-    public void LoadGameButton()
+    public void ConfirmNewGameButton()
     {
+        // Reset and start only after the player confirms.
+        GameManager.Instance.ConfirmNewGame();
+    }
+    public void CancelNewGameButton()
+    {
+        newGameConfirmationPanel.SetActive(false);
 
+        // Return to the normal Main Menu.
+        MainMenu(true);
     }
 
 
@@ -46,13 +60,14 @@ public class MainMenuUI : MonoBehaviour
     public void AboutButton()
     {
         // Open the about scene
-        SceneController.Instance.OpenAbout();
+        GameManager.Instance.AboutGame();
     }
 
     // Show or hide all main menu buttons
     private void MainMenu(bool condition)
     {
         playButton.gameObject.SetActive(condition);
+        newGameButton.gameObject.SetActive(condition);
         settingsButton.gameObject.SetActive(condition);
         exitButton.gameObject.SetActive(condition);
         aboutButton.gameObject.SetActive(condition);

@@ -252,7 +252,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7605853608488522260}
   - component: {fileID: 1674942554291839885}
-  - component: {fileID: 9048856356890773309}
   m_Layer: 0
   m_Name: SceneManager
   m_TagString: Untagged
@@ -290,18 +289,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LoadingSceneController
   loadingBar: {fileID: 4991733856019716251}
   loadingProgress: {fileID: 1344422262715685400}
---- !u!114 &9048856356890773309
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2315014909585518762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1e2d56b11821d445923f7eda5441135, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneController
 --- !u!1 &4221283807930320352
 GameObject:
   m_ObjectHideFlags: 0
