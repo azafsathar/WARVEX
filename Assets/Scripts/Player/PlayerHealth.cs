@@ -3,68 +3,67 @@ using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
 {
-    // Maximum health the player can have
+    
+    // Maximum player health
     private float maxHealth = 100f;
 
-    // Stores the player's current health
-    public float CurrentHealth;
+    // Current player health
+    public float CurrentHealth { get; private set; }
 
-    // Static event to notify other scripts whenever player health changes
+    // Event when player health changes
     public static event Action<float> OnHealthChanged;
 
-    // Event to notify other scripts when the player dies
+    // Event when player dies
     public static event Action OnPlayerDied;
 
-    // Tracks whether the player is already dead
-    private bool isDead;
+    // Tracks whether the player is dead
+    public bool isDead { get; private set; }
 
     private void Awake()
     {
-        // Set player health to maximum when the game starts
+        // Initialize player health
+        maxHealth = Mathf.Max(1f, maxHealth);
         CurrentHealth = maxHealth;
+        isDead = false;
     }
 
     private void OnEnable()
     {
-        // Listen for damage events from the ObstacleController
+        // Subscribe to enemy damage event
         EnemyController.OnDamageTaken += TakeDamage;
     }
 
     private void OnDisable()
     {
-        // Stop listening for damage events when this script is disabled
+        // Unsubscribe from enemy damage event
         EnemyController.OnDamageTaken -= TakeDamage;
     }
 
     private void Start()
     {
-        // Notify other scripts about the player's initial health
+        // Notify other scripts about initial health
         OnHealthChanged?.Invoke(CurrentHealth);
     }
 
-    // Reduce player health when damage is received
+    // Reduce player health
     public void TakeDamage(float amount)
     {
-        // Prevent damage if the player is already dead
-        if (!isDead)
-        {
-            // Reduce health and keep it between zero and maximum health
-            CurrentHealth = Mathf.Clamp(CurrentHealth - amount, 0f, maxHealth);
+        // Prevent damage after death or invalid damage
+        if (isDead || amount <= 0f)
+            return;
 
-            // Notify other scripts about the updated health
-            OnHealthChanged?.Invoke(CurrentHealth);
-        }
-            
+        // Reduce health
+        CurrentHealth = Mathf.Clamp(CurrentHealth - amount, 0f, maxHealth);
 
-        
+        // Notify health change
+        OnHealthChanged?.Invoke(CurrentHealth);
 
-        // Check whether the player's health has reached zero
+        // Check whether the player has died
         if (CurrentHealth <= 0f)
         {
-            // Mark the player as dead
             isDead = true;
 
-            // Notify other scripts that the player has died
+            // Notify other scripts about player death
             OnPlayerDied?.Invoke();
         }
     }
@@ -72,14 +71,14 @@ public class PlayerHealth : MonoBehaviour
     // Restore player health
     public void Heal(float amount)
     {
-        // Heal only if the player is alive and the amount is valid
-        if (!isDead && amount > 0f)
-        {
-            // Increase health without exceeding maximum health
-            CurrentHealth = Mathf.Clamp(CurrentHealth + amount, 0f, maxHealth);
+        // Prevent healing after death or invalid healing
+        if (isDead || amount <= 0f)
+            return;
 
-            // Notify other scripts about the updated health
-            OnHealthChanged?.Invoke(CurrentHealth);
-        }
+        // Restore health
+        CurrentHealth = Mathf.Clamp(CurrentHealth + amount, 0f, maxHealth);
+
+        // Notify health change
+        OnHealthChanged?.Invoke(CurrentHealth);
     }
 }

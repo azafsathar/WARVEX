@@ -2,17 +2,15 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    // Reference to the player's health script
-
     // Input System
     private InputSystem_Actions controls;
     private Vector2 moveInput;
 
     // Player Components
     private CharacterController playerController;
-    private Animator playerAnim;
+    private PlayerAnimation playerAnimation;
 
-    // Reference to the camera for camera-relative movement
+    // Camera reference
     [SerializeField] private Transform cameraTransform;
 
     // Movement Settings
@@ -24,60 +22,75 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float jumpHeight = 3f;
     [SerializeField] private float gravity = -9.81f;
 
-    // Stores the current movement speed
+    // Movement Variables
     private float currentSpeed;
+    private float verticalVelocity;
 
     // Player States
-    private float verticalVelocity;
     private bool isRunning;
     private bool jumpRequested;
     private bool isGrounded;
     private bool isMoving;
-
+    private bool isDead;
 
     private void Awake()
     {
-        // Create the Input System controls
+        // Create Input System controls
         controls = new InputSystem_Actions();
 
-        // Get the required components from the player
+        // Get player components
         playerController = GetComponent<CharacterController>();
-        playerAnim = GetComponent<Animator>();
+        playerAnimation = GetComponent<PlayerAnimation>();
+
     }
 
     private void OnEnable()
     {
-        // Enable player input actions
+        // Enable player input
         controls.Player.Enable();
 
-        // Listen for the player's death event
+        // Subscribe to the player's death event
         PlayerHealth.OnPlayerDied += Die;
     }
 
     private void OnDisable()
     {
-        // Disable player input actions
+        // Disable player input
         controls.Player.Disable();
 
-        // Stop listening for the player's death event
+        // Unsubscribe from the death event
         PlayerHealth.OnPlayerDied -= Die;
     }
 
+    private void OnDestroy()
+    {
+        // Dispose of the Input System controls
+        controls.Dispose();
+    }
 
     private void Update()
     {
-        
-        // Read the player's input every frame
+        // Stop processing movement after death
+        if (isDead)
+            return;
+
+        // Read player input
         ReadPlayerInput();
 
-        // Handle player movement
-        HandleMovement();
+        // Check whether the player is grounded
+        isGrounded = playerController.isGrounded;
 
         // Handle jumping
         HandleJump();
 
-        // Apply gravity to the player
+        // Apply gravity
         ApplyGravity();
+
+        // Handle player movement and rotation
+        HandleMovement();
+
+        // Update ground detection after movement
+        isGrounded = playerController.isGrounded;
 
         // Update player animations
         UpdateAnimation();
@@ -86,16 +99,16 @@ public class PlayerMovement : MonoBehaviour
     // Read movement, sprint, and jump inputs
     private void ReadPlayerInput()
     {
-        // Read movement input (WASD or left stick)
+        // Read movement input
         moveInput = controls.Player.Move.ReadValue<Vector2>();
 
-        // Check whether the sprint button is held
+        // Check whether sprint is being held
         isRunning = controls.Player.Sprint.IsPressed();
 
         // Check whether the player is moving
         isMoving = moveInput.sqrMagnitude > 0.01f;
 
-        // Check whether the jump button was pressed this frame
+        // Detect jump input
         if (controls.Player.Jump.WasPressedThisFrame())
         {
             jumpRequested = true;
@@ -118,9 +131,7 @@ public class PlayerMovement : MonoBehaviour
         cameraRight.Normalize();
 
         // Calculate movement direction relative to the camera
-        Vector3 movementDirection =
-            cameraForward * moveInput.y +
-            cameraRight * moveInput.x;
+        Vector3 movementDirection = cameraForward * moveInput.y + cameraRight * moveInput.x;
 
         // Prevent the player from moving faster diagonally
         if (movementDirection.sqrMagnitude > 1f)
@@ -131,44 +142,36 @@ public class PlayerMovement : MonoBehaviour
         return movementDirection;
     }
 
-    // Handle player movement and apply the final movement
+    // Handle player movement
     private void HandleMovement()
     {
-        // Choose between walking speed and running speed
+        // Choose walking or running speed
         currentSpeed = isRunning ? runSpeed : walkSpeed;
 
-        // Get the movement direction relative to the camera
+        // Calculate movement direction
         Vector3 movementDirection = CameraRelativeMovement();
 
-        // Rotate the player towards the movement direction
+        // Rotate player towards movement direction
         HandleRotation(movementDirection);
 
-        // Calculate movement using direction and speed
+        // Calculate horizontal movement
         Vector3 finalMovement = movementDirection * currentSpeed;
 
-        // Add vertical movement for jumping and falling
+        // Apply vertical velocity
         finalMovement.y = verticalVelocity;
 
-        // Move the player using CharacterController
+        // Move the player
         playerController.Move(finalMovement * Time.deltaTime);
     }
 
-    // Rotate the player towards the movement direction
+    // Rotate player towards movement direction
     private void HandleRotation(Vector3 movementDirection)
     {
-        // Rotate only when the player moves forward
-        if (moveInput.y > 0.01f)
+        if (movementDirection.sqrMagnitude > 0.001f)
         {
-            // Calculate the rotation needed to face the movement direction
-            Quaternion targetRotation =
-                Quaternion.LookRotation(movementDirection);
+            Quaternion targetRotation = Quaternion.LookRotation(movementDirection);
 
-            // Smoothly rotate the player towards the target rotation
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
-                targetRotation,
-                rotationSpeed * Time.deltaTime
-            );
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
     }
 
@@ -192,9 +195,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 // Calculate the upward velocity required for the jump height
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-
-                // Play the jump animation
-                playerAnim.SetTrigger("Jump");
+                playerAnimation.HandleJumpAnim();
             }
 
             // Reset the jump request
@@ -202,69 +203,51 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // Continuously apply gravity to make the player fall
+    // Apply gravity continuously
     private void ApplyGravity()
     {
         verticalVelocity += gravity * Time.deltaTime;
     }
 
-
-    // Update the player's animations based on movement and state
+    // Update player animations
     private void UpdateAnimation()
     {
-        // Pass horizontal and vertical movement input to the Animator
-        playerAnim.SetFloat("MoveX", moveInput.x, 0.1f, Time.deltaTime);
-        playerAnim.SetFloat("MoveY", moveInput.y, 0.1f, Time.deltaTime);
-
-        // Calculate the animation speed based on player movement
-        float animationSpeed = 0f;
-
-        // Set the animation speed only when the player is moving
-        if (isMoving)
-        {
-            // Use a higher animation speed when running
-            animationSpeed = isRunning ? 2f : 1f;
-        }
-
-        // Update the Blend Tree movement speed
-        playerAnim.SetFloat("Speed", animationSpeed, 0.1f, Time.deltaTime);
-
-        // Pass vertical velocity to the Animator for jump and fall animations
-        playerAnim.SetFloat("VerticalVelocity", verticalVelocity, 0.1f, Time.deltaTime);
-
-        // Pass ground detection state to the Animator
-        playerAnim.SetBool("Grounded", isGrounded);
+        // Send movement information to PlayerAnimation
+        playerAnimation.UpdateMovementAnimation( moveInput, isMoving, isRunning, verticalVelocity, isGrounded);
     }
 
     // Called when the player dies
     public void Die()
     {
-        // Play the player's death animation
-        playerAnim.SetTrigger("Die");
-        
+        if (isDead)
+            return;
+
+        // Mark player as dead
+        isDead = true;
+
+        // Cancel any pending jump
+        jumpRequested = false;
+
+        // Play death animation through PlayerAnimation
+        playerAnimation.HandleDeathAnim();
     }
 
-    // Called automatically when the CharacterController hits another collider
+    // Handle collisions with Rigidbody objects
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        // Get the Rigidbody attached to the object being hit
         Rigidbody body = hit.collider.attachedRigidbody;
 
-        // Stop if the object has no Rigidbody or its Rigidbody is kinematic
+        // Ignore objects without a movable Rigidbody
         if (body == null || body.isKinematic)
             return;
 
-        // Calculate the horizontal direction in which the object should be pushed
-        Vector3 pushDirection = new Vector3(
-            hit.moveDirection.x,
-            0f,
-            hit.moveDirection.z
-        ).normalized;
+        // Calculate horizontal push direction
+        Vector3 pushDirection = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z).normalized;
 
-        // Set the force used to push the object
+        // Push strength
         float pushPower = 3f;
 
-        // Apply an instant force to the object
+        // Apply impulse force
         body.AddForce(pushDirection * pushPower, ForceMode.Impulse);
     }
 }

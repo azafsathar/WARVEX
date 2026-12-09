@@ -23,6 +23,8 @@ public class AudioManager : MonoBehaviour
         // Set this object as the Singleton instance
         Instance = this;
 
+        Debug.Log("Hello ");
+
     }
 
     private void OnEnable()

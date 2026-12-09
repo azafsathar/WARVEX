@@ -5,47 +5,23 @@ using UnityEngine.UI;
 public class SettingsUI : MonoBehaviour
 {
     // Reference to the back button
-    [SerializeField] private Button backButton;
 
     // Audio Settings
     [Header("Audio Settings")]
-    [SerializeField] private Button audioButton;
     [SerializeField] private GameObject audioUI;
     [SerializeField] private Slider VolumeSlider;
     [SerializeField] private TMP_Dropdown subtilesDropdown;
 
     // Video Settings
     [Header("Video Settings")]
-    [SerializeField] private Button videoButton;
     [SerializeField] private GameObject videoUI;
     [SerializeField] private TMP_Dropdown displayMode;
     [SerializeField] private TMP_Dropdown resolutionOption;
 
-    // Control Settings
-    [Header("Control Settings")]
-    [SerializeField] private Button controlButton;
 
-    // Graphics Settings
-    [Header("Graphics Settings")]
-    [SerializeField] private Button graphicsButton;
-
-    // Gameplay Settings
-    [Header("Gameplay Settings")]
-    [SerializeField] private Button gameplayButton;
-
-    // Language Settings
-    [Header("Language Settings")]
-    [SerializeField] private Button languageButton;
-
-    // Accessibility Settings
-    [Header("Accessibility Settings")]
-    [SerializeField] private Button accessibilityButton;
 
     private void Awake()
     {
-        // Show all settings menu buttons when the scene starts
-        SettingsMenuButtons(true);
-
         // Display the Audio Settings panel by default
         ConfigureAudioSettings(true);
 
@@ -59,11 +35,6 @@ public class SettingsUI : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    public void SettingsButton()
-    {
-        gameObject.SetActive(true);
-
-    }
 
     // Open Audio Settings and hide all other settings panels
     public void AudioButton()
@@ -202,17 +173,4 @@ public class SettingsUI : MonoBehaviour
         // Accessibility Settings UI configuration will be added here
     }
 
-    // Show or hide all settings menu navigation buttons
-    private void SettingsMenuButtons(bool condition)
-    {
-        backButton.gameObject.SetActive(condition);
-
-        audioButton.gameObject.SetActive(condition);
-        videoButton.gameObject.SetActive(condition);
-        controlButton.gameObject.SetActive(condition);
-        gameplayButton.gameObject.SetActive(condition);
-        graphicsButton.gameObject.SetActive(condition);
-        languageButton.gameObject.SetActive(condition);
-        accessibilityButton.gameObject.SetActive(condition);
-    }
 }

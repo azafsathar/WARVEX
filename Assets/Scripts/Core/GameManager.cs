@@ -1,225 +1,177 @@
 
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    // Singleton
+    // Creates a single global GameManager instance.
     public static GameManager Instance { get; private set; }
 
-    // Current game state
+    // Stores the current game state.
     public GameState CurrentGameState { get; private set; }
+
+    // Notifies other scripts when the game state changes.
+    public event Action<GameState> OnGameStateChanged;
 
     private void Awake()
     {
-        // Prevent duplicate GameManager instances
+        // Prevents duplicate GameManager objects.
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
-        // Register this instance
+        // Sets this object as the main instance.
         Instance = this;
 
-        // Keep GameManager between scenes
+        // Keeps the GameManager alive between scenes.
         DontDestroyOnLoad(gameObject);
 
-        // Initialize state based on active scene
-        CurrentGameState = GetStateFromScene(
-            SceneManager.GetActiveScene().name
-        );
+        // Sets the initial game state.
+        UpdateGameState(SceneManager.GetActiveScene().name);
     }
 
     private void OnEnable()
     {
-        PlayerHealth.OnPlayerDied += HandlePlayerDied;
+        // Listens for scene changes and player death.
         SceneManager.sceneLoaded += HandleSceneLoaded;
+        PlayerAnimation.OnDeathAnimationCompleted += HandlePlayerDeath;
     }
 
     private void OnDisable()
     {
-        PlayerHealth.OnPlayerDied -= HandlePlayerDied;
+        // Removes event subscriptions.
         SceneManager.sceneLoaded -= HandleSceneLoaded;
+        PlayerAnimation.OnDeathAnimationCompleted -= HandlePlayerDeath;
     }
 
-    // Change game state
     private void ChangeGameState(GameState newState)
     {
+        // Stops if the state has not changed.
         if (CurrentGameState == newState)
             return;
 
+        // Updates the current game state.
         CurrentGameState = newState;
 
-        Debug.Log("Game State Changed: " + CurrentGameState);
+        // Notifies other scripts about the change.
+        OnGameStateChanged?.Invoke(newState);
+
+        Debug.Log("Game State: " + newState);
     }
 
-    // Get state from scene name
-    private GameState GetStateFromScene(string sceneName)
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // Resets game time after loading a scene.
+        Time.timeScale = 1f;
+
+        // Updates the game state based on the new scene.
+        UpdateGameState(scene.name);
+    }
+
+    private void UpdateGameState(string sceneName)
+    {
+        // Sets the game state according to the active scene.
         switch (sceneName)
         {
             case "MainMenuScene":
-                return GameState.MainMenu;
+                ChangeGameState(GameState.MainMenu);
+                break;
 
             case "LoadingScene":
-                return GameState.Loading;
+                ChangeGameState(GameState.Loading);
+                break;
 
             case "GameplayScene01":
-                return GameState.Playing;
+                ChangeGameState(GameState.Playing);
+                break;
+
+            case "SettingsScene":
+                ChangeGameState(GameState.Settings);
+                break;
 
             case "AboutScene":
-                return GameState.About;
-
-            default:
-                Debug.LogWarning(
-                    "No GameState mapping found for scene: " + sceneName
-                );
-
-                return GameState.MainMenu;
+                ChangeGameState(GameState.About);
+                break;
         }
     }
 
-    // Handle scene loading
-    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        Time.timeScale = 1f;
-
-        GameState sceneState = GetStateFromScene(scene.name);
-
-        ChangeGameState(sceneState);
-    }
-
-    // Handle player death
-    private void HandlePlayerDied()
+    private void HandlePlayerDeath()
     {
         if (CurrentGameState != GameState.Playing)
             return;
-
-        Time.timeScale = 0f;
-
+        // Changes the game state when the death animation finishes.
         ChangeGameState(GameState.GameOver);
     }
 
-    // Start game
-    public void StartGame()
-    {
-        if (CurrentGameState != GameState.MainMenu)
-            return;
-
-        LoadLoadingScene();
-    }
-
-    // Start a new game
-    public void ConfirmNewGame()
-    {
-        if (CurrentGameState != GameState.MainMenu)
-            return;
-
-        LoadLoadingScene();
-    }
-
-    // Pause game
     public void PauseGame()
     {
-        if (CurrentGameState != GameState.Playing)
-            return;
-
+        // Pauses the game.
         Time.timeScale = 0f;
-
         ChangeGameState(GameState.Paused);
     }
 
-    // Resume game
     public void ResumeGame()
     {
-        if (CurrentGameState != GameState.Paused)
-            return;
-
+        // Resumes the game.
         Time.timeScale = 1f;
-
         ChangeGameState(GameState.Playing);
     }
 
-    // Retry game
-    public void RetryGame()
+
+    public void StartGame()
     {
-        if (CurrentGameState != GameState.GameOver)
-            return;
-
-        LoadLoadingScene();
-    }
-
-    // Continue from loading scene
-    public void ContinueFromLoadingScene()
-    {
-        if (CurrentGameState != GameState.Loading)
-            return;
-
-        if (SceneController.Instance == null)
-        {
-            Debug.LogError("SceneController instance not found!");
-            return;
-        }
-
-        SceneController.Instance.GameplayScene();
-    }
-
-    // Return to main menu
-    public void ReturnToMainMenu()
-    {
-        if (CurrentGameState != GameState.Paused &&
-            CurrentGameState != GameState.GameOver &&
-            CurrentGameState != GameState.About)
-            return;
-
-        Time.timeScale = 1f;
-
-        if (SceneController.Instance == null)
-        {
-            Debug.LogError("SceneController instance not found!");
-            return;
-        }
-
-        SceneController.Instance.MainMenuScene();
-    }
-
-    // Open About scene
-    public void AboutGame()
-    {
+        // Allow starting a game only from the main menu.
         if (CurrentGameState != GameState.MainMenu)
             return;
 
-        if (SceneController.Instance == null)
-        {
-            Debug.LogError("SceneController instance not found!");
-            return;
-        }
-
-        SceneController.Instance.OpenAbout();
-    }
-
-    // Load loading scene
-    private void LoadLoadingScene()
-    {
-        Time.timeScale = 1f;
-
-        ChangeGameState(GameState.Loading);
-
-        if (SceneController.Instance == null)
-        {
-            Debug.LogError("SceneController instance not found!");
-            return;
-        }
-
+        // Opens the loading scene to start the game.
         SceneController.Instance.LoadingScene();
     }
 
-    private void OnDestroy()
+    public void ConfirmNewGame()
     {
-        if (Instance == this)
-        {
-            Instance = null;
-        }
+        // Allow starting a new game only from the main menu.
+        if (CurrentGameState != GameState.MainMenu)
+            return;
+
+        // Load the loading scene.
+        SceneController.Instance.LoadingScene();
+    }
+
+    public void ContinueFromLoadingScene()
+    {
+        SceneManager.LoadScene("GameplayScene01");
+    }
+    public void RetryGame()
+    {
+        // Allow starting a game only from the  Game Over Menu.
+        if (CurrentGameState != GameState.GameOver)
+            return;
+
+        // Resets game time and starts again.
+        Time.timeScale = 1f;
+        SceneController.Instance.LoadingScene();
+    }
+
+    public void ReturnToMainMenu()
+    {
+        // Resets game time and returns to the main menu.
+        Time.timeScale = 1f;
+        SceneController.Instance.MainMenuScene();
+    }
+
+    public void SettingsMenu()
+    {
+        // Opens the settings scene.
+        SceneManager.LoadScene("SettingsScene");
+    }
+
+    public void AboutGame()
+    {
+        // Opens the about scene.
+        SceneController.Instance.OpenAbout();
     }
 }

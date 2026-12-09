@@ -798,7 +798,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1623922254}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
-        m_MethodName: NewGameButton
+        m_MethodName: ExitButton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -943,7 +943,7 @@ RectTransform:
   m_Children:
   - {fileID: 2108084446}
   - {fileID: 1773386655}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1623922255}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -1299,7 +1299,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1623922254}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
         m_MethodName: CancelNewGameButton
         m_Mode: 1
@@ -1565,9 +1565,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1025635042}
-        m_TargetAssemblyTypeName: SettingsUI, Assembly-CSharp
-        m_MethodName: SettingsButton
+      - m_Target: {fileID: 1623922254}
+        m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
+        m_MethodName: SettingsButtton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1615,98 +1615,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1023335474}
   m_CullTransparentMesh: 1
---- !u!1001 &1025635041
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 18.18299
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 14.46792
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2026738496641371605, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4093293128541743256, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 4093293128541743256, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4093293128541743256, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 4801395236439312432, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 4801395236439312432, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7134589909603060144, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_Name
-      value: SettingsUI
-      objectReference: {fileID: 0}
-    - target: {fileID: 7134589909603060144, guid: fd272875d2097934da53319608612f9b, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: fd272875d2097934da53319608612f9b, type: 3}
---- !u!114 &1025635042 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5381734036766189051, guid: fd272875d2097934da53319608612f9b, type: 3}
-  m_PrefabInstance: {fileID: 1025635041}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb0a378bfefd1034a8111fa106bb4dbc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SettingsUI
 --- !u!1 &1103825572
 GameObject:
   m_ObjectHideFlags: 0
@@ -1779,12 +1687,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1103825572}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -960, y: -540, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1623922255}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1115236264
 GameObject:
@@ -1871,7 +1779,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1623922254}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
-        m_MethodName: ExitButton
+        m_MethodName: AboutButton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2276,7 +2184,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1623922254}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
         m_MethodName: ConfirmNewGameButton
         m_Mode: 1
@@ -2355,11 +2263,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4272f0ba004b9b94d955222b682d3ada, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
-  playButton: {fileID: 37485060}
-  newGameButton: {fileID: 37485060}
-  settingsButton: {fileID: 1023335476}
-  exitButton: {fileID: 485828516}
-  aboutButton: {fileID: 1115236266}
   newGameConfirmationPanel: {fileID: 1773386654}
 --- !u!4 &1623922255
 Transform:
@@ -2373,7 +2276,9 @@ Transform:
   m_LocalPosition: {x: 960, y: 540, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 585888118}
+  - {fileID: 1103825575}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1661689377
@@ -3360,11 +3265,8 @@ SceneRoots:
   m_Roots:
   - {fileID: 447739560}
   - {fileID: 1909563651}
-  - {fileID: 585888118}
-  - {fileID: 1103825575}
-  - {fileID: 1025635041}
-  - {fileID: 482672939}
   - {fileID: 1623922255}
+  - {fileID: 482672939}
   - {fileID: 588285928}
   - {fileID: 294913484}
   - {fileID: 2074575439}

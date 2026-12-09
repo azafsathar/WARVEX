@@ -1,75 +1,55 @@
 
 using UnityEngine;
-using UnityEngine.UI;
 
 public class MainMenuUI : MonoBehaviour
 {
-    // References to the main menu buttons
-    [SerializeField] private Button playButton;
-    [SerializeField] private Button newGameButton;
-    [SerializeField] private Button settingsButton;
-    [SerializeField] private Button exitButton;
-    [SerializeField] private Button aboutButton;
+    // Reference to the new game confirmation panel
     [SerializeField] private GameObject newGameConfirmationPanel;
 
     private void Awake()
     {
-
-        MainMenu(true);
+        // Hide the confirmation panel when the scene starts
         newGameConfirmationPanel.SetActive(false);
     }
 
+    // Start the game
     public void PlayButton()
     {
-
-
         GameManager.Instance.StartGame();
     }
+
+    // Show the new game confirmation panel
     public void NewGameButton()
     {
-        // Hide the main menu buttons.
-        MainMenu(false);
-
-        // Show the confirmation panel.
         newGameConfirmationPanel.SetActive(true);
-
     }
 
+    // Confirm and start a new game
     public void ConfirmNewGameButton()
     {
-        // Reset and start only after the player confirms.
         GameManager.Instance.ConfirmNewGame();
     }
+
+    // Cancel and hide the confirmation panel
     public void CancelNewGameButton()
     {
         newGameConfirmationPanel.SetActive(false);
-
-        // Return to the normal Main Menu.
-        MainMenu(true);
     }
 
+    public void SettingsButtton()
+    {
+        GameManager.Instance.SettingsMenu();
+    }
 
-    // Called when the Exit button is clicked
+    // Exit the game
     public void ExitButton()
     {
-        // Close the game application
         SceneController.Instance.ExitGame();
     }
 
-    // Called when the About button is clicked
+    // Open the About scene
     public void AboutButton()
     {
-        // Open the about scene
         GameManager.Instance.AboutGame();
-    }
-
-    // Show or hide all main menu buttons
-    private void MainMenu(bool condition)
-    {
-        playButton.gameObject.SetActive(condition);
-        newGameButton.gameObject.SetActive(condition);
-        settingsButton.gameObject.SetActive(condition);
-        exitButton.gameObject.SetActive(condition);
-        aboutButton.gameObject.SetActive(condition);
     }
 }

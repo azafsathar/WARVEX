@@ -1,66 +1,72 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class SceneController : MonoBehaviour
 {
-    // Singleton instance
+    // Provides a single global instance of the SceneController.
     public static SceneController Instance { get; private set; }
 
     private void Awake()
     {
-        // Prevent duplicate SceneController instances
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        // Register this instance
+        // Set this object as the main instance.
         Instance = this;
 
-        // Preserve this object between scene transitions
+        // Keep this object alive when changing scenes.
         DontDestroyOnLoad(gameObject);
     }
-
+    private void OnEnable()
+    {
+        GameManager.Instance.OnGameStateChanged += GetCurrentGameState;
+    }
+    private void OnDisable()
+    {
+        GameManager.Instance.OnGameStateChanged -= GetCurrentGameState;
+    }
+    public void GetCurrentGameState(GameState gameState)
+    {
+        if (gameState == GameState.GameOver)
+        {
+            GameOverScene();
+        }
+        
+    }
+    // Loads the main menu scene.
     public void MainMenuScene()
     {
-        LoadScene("MainMenuScene");
+        SceneManager.LoadScene("MainMenuScene");
     }
 
+    // Loads the gameplay scene.
     public void GameplayScene()
     {
-        LoadScene("GameplayScene01");
+        SceneManager.LoadScene("GameplayScene01");
     }
 
+    // Loads the loading scene.
     public void LoadingScene()
     {
-        LoadScene("LoadingScene");
+        SceneManager.LoadScene("LoadingScene");
     }
 
+    public void GameOverScene()
+    {
+        SceneManager.LoadScene("GameOverScene");
+    }
+    // Opens the about scene.
     public void OpenAbout()
     {
-        LoadScene("AboutScene");
+        SceneManager.LoadScene("AboutScene");
     }
 
-    private void LoadScene(string sceneName)
-    {
-        // Reset pause state before changing scenes
-        Time.timeScale = 1f;
-
-        // Load the requested scene
-        SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
-    }
-
+    // Closes the game application.
     public void ExitGame()
     {
         Application.Quit();
-
     }
 
     private void OnDestroy()
     {
-        // Clear the Singleton only if this is the registered instance
+        // Clear the instance when this object is destroyed.
         if (Instance == this)
         {
             Instance = null;
